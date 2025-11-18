@@ -38,6 +38,7 @@ public class KeyWrapper {
     private List<X509Certificate> certificateChain;
     private boolean isDefaultClientCertificate;
     private String curve;
+    private boolean usePrivateKeyDirectly;
 
     public String getProviderId() {
         return providerId;
@@ -189,7 +190,15 @@ public class KeyWrapper {
         return curve;
     }
 
-    public KeyWrapper cloneKey() {
+    public boolean isUsePrivateKeyDirectly() {
+      return usePrivateKeyDirectly;
+    }
+
+    public void setUsePrivateKeyDirectly(boolean usePrivateKeyDirectly) {
+      this.usePrivateKeyDirectly = usePrivateKeyDirectly;
+    }
+
+  public KeyWrapper cloneKey() {
         KeyWrapper key = new KeyWrapper();
         key.providerId = this.providerId;
         key.providerPriority = this.providerPriority;

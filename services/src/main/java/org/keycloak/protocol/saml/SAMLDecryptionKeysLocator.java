@@ -153,16 +153,23 @@ public class SAMLDecryptionKeysLocator implements XMLEncryptionUtil.DecryptionKe
 
         // Map keys to PrivateKey
         return keysStream
-                .map(KeyWrapper::getPrivateKey)
+                .map(this::toPrivateKey)
                 .filter(Objects::nonNull)
-                .map(Key::getEncoded)
-                .map(encoded -> {
-                    try {
-                        return DerUtils.decodePrivateKey(encoded);
-                    } catch (Exception e) {
-                        throw new RuntimeException("Could not decode private key.", e);
-                    }
-                })
                 .collect(Collectors.toList());
     }
+
+  private PrivateKey toPrivateKey(KeyWrapper keyWrapper) {
+    if (keyWrapper.isUsePrivateKeyDirectly()) {
+      return (PrivateKey) keyWrapper.getPrivateKey();
+    }
+    if (keyWrapper.getPrivateKey() != null) {
+      byte[] encoded = keyWrapper.getPrivateKey().getEncoded();
+      try {
+        return DerUtils.decodePrivateKey(encoded);
+      } catch (Exception e) {
+        throw new RuntimeException("Could not decode private key.", e);
+      }
+    }
+    return null;
+  }
 }
